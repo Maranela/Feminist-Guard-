@@ -8,37 +8,43 @@
 .card{background:linear-gradient(135deg,#1e1e3e,#171732);border:1.5px solid #d4c27a;border-radius:18px;padding:16px;margin-bottom:14px}
 .btn{width:100%;background:linear-gradient(135deg,#f5e6a3,#d4c27a);color:#0a0a1f;border:none;padding:15px;border-radius:14px;font-weight:900;font-size:14px;cursor:pointer;margin-top:10px}
 .btn-dark{width:100%;background:#2a2a4a;border:1.5px solid #d4c27a;color:#f5e6a3;padding:12px;border-radius:12px;font-weight:700;cursor:pointer;margin-top:8px}
-.alert{background:#0f0f2a;border:2px solid #ff5a7a;border-radius:14px;padding:14px;margin:10px 0}
-.alert.safe{border-color:#7aff9a}
-.alert.accepted{border-color:#f5e6a3}
 .input{width:100%;background:#0f0f2a;border:1.5px solid #3a3a5a;color:#f5e6a3;padding:14px;border-radius:12px;margin-top:10px}
+.alert{background:#0f0f2a;border:2px solid #ff5a7a;border-radius:14px;padding:14px;margin:10px 0}
+.alert.safe{border-color:#7aff9a}.alert.accepted{border-color:#f5e6a3}
 </style></head><body>
-<div class="header"><h1 style="margin:0;font-size:18px;">🛡️ GUARD - RESPONSE APP</h1><small>Live SOS from Feminist-Guard Clients</small><div id="conn" style="font-size:11px;color:#7aff9a;margin-top:6px;">● Connecting to Firebase...</div></div>
+<div class="header"><h1 style="margin:0;font-size:18px;">🛡️ GUARD - RESPONSE APP</h1><small>Live SOS from Feminist-Guard Clients</small><div id="conn" style="font-size:11px;color:#7aff9a;margin-top:6px;">● Connecting...</div></div>
 
-<div class="card" id="loginCard">
-<h2 style="text-align:center;margin:0;">Guard Login</h2>
-<input class="input" id="guardName" placeholder="Your Name e.g. Nhlanhla">
-<input class="input" id="guardPhone" placeholder="Your Phone e.g. 0672739660">
-<button class="btn" onclick="guardLogin()">✅ GO ON DUTY - START LISTENING</button>
-<p style="font-size:11px;opacity:.7;text-align:center;">This app listens LIVE. Keep it open. When a girl shakes 3X, it will RING here.</p>
+<div class="card" id="authCard">
+<div id="loginBox"><h2 style="text-align:center;margin:0;">Guard Login</h2>
+<input class="input" id="loginPhone" placeholder="Phone e.g. 0672739660">
+<input class="input" id="loginPass" type="password" placeholder="Password">
+<button class="btn" onclick="guardLogin()">✅ LOG IN - GO ON DUTY</button>
+<button class="btn-dark" onclick="showReg()">Create New Guard Account</button></div>
+<div id="regBox" style="display:none;"><h2 style="text-align:center;margin:0;">Create Guard Account</h2>
+<input class="input" id="regName" placeholder="Full Name *">
+<input class="input" id="regPhone" placeholder="Phone * e.g. 0672739660">
+<input class="input" id="regID" placeholder="SA ID / PSIRA No *">
+<input class="input" id="regPass" type="password" placeholder="Create Password * min 6">
+<input class="input" id="regPass2" type="password" placeholder="Confirm Password *">
+<input class="input" id="regCode" placeholder="Guard Code from Boss * e.g. FG-GUARD-2026">
+<small style="font-size:11px;opacity:.7;">Only guards with code from Nhlanhla can register. Ask boss for code.</small>
+<button class="btn" onclick="guardRegister()">✅ CREATE ACCOUNT</button>
+<button class="btn-dark" onclick="showLogin()">Already have account? Log In</button></div>
 </div>
 
 <div class="card" id="dutyCard" style="display:none;">
-<b>👮 On Duty: <span id="dutyName"></span></b><br>
-<small id="dutyStatus">Listening for SOS... ✅</small><br>
+<b>👮 On Duty: <span id="dutyName"></span></b> <span id="dutyRole" style="font-size:11px;"></span><br>
+<small id="dutyStatus">Listening for SOS... ✅ - AUTO location, no tap needed</small><br>
 <button class="btn-dark" onclick="testSound()">🔊 Test Alarm Sound</button>
-<button class="btn-dark" onclick="clearOld()">🗑️ Clear Old Alerts From Screen</button>
+<button class="btn-dark" onclick="guardLogout()">Log Out</button>
 </div>
 
-<div class="card"><h2 style="text-align:center;margin:0;">🚨 LIVE SOS ALERTS</h2><small style="display:block;text-align:center;opacity:.7;">Newest first - Auto updates, no refresh needed</small><div id="sosList"><p style="text-align:center;opacity:.6;">No SOS yet - All safe ✅<br>Waiting for client app...</p></div></div>
-
+<div class="card"><h2 style="text-align:center;margin:0;">🚨 LIVE SOS ALERTS - AUTO</h2><small style="display:block;text-align:center;opacity:.7;">Woman shakes 3X = Location comes here AUTOMATICALLY in 1-2 seconds</small><div id="sosList"><p style="text-align:center;opacity:.6;">No SOS yet - All safe ✅</p></div></div>
 <audio id="alarmSound" src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" preload="auto"></audio>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getFirestore, collection, onSnapshot, query, orderBy, updateDoc, doc, addDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-// === PASTE YOUR SAME firebaseConfig HERE FROM FEMINIST-GUARD PART 2 ===
+import { getFirestore, collection, onSnapshot, query, orderBy, updateDoc, doc, addDoc, getDocs, where } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "PASTE_YOUR_SAME_APIKEY_HERE",
   authDomain: "feminist-guard.firebaseapp.com",
@@ -47,86 +53,60 @@ const firebaseConfig = {
   messagingSenderId: "PASTE_YOUR_SAME_SENDERID_HERE",
   appId: "PASTE_YOUR_SAME_APPID_HERE"
 };
-// === END PASTE ===
-
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-let guard = null;
-let seenIds = new Set();
-let firstLoad = true;
-
-window.guardLogin = function(){
-  let n = document.getElementById('guardName').value.trim();
-  let p = document.getElementById('guardPhone').value.trim();
-  if(!n) return alert('Enter your name');
-  guard = {name:n, phone:p};
-  localStorage.setItem('fg_guard', JSON.stringify(guard));
-  document.getElementById('loginCard').style.display='none';
-  document.getElementById('dutyCard').style.display='block';
-  document.getElementById('dutyName').innerText = n;
-  startListening();
-};
-
-window.testSound = function(){
-  document.getElementById('alarmSound').play().catch(()=>{});
-  if(navigator.vibrate) navigator.vibrate([500,200,500]);
-  alert('Sound works! When real SOS comes, this will ring.');
-};
-
-window.clearOld = function(){ document.getElementById('sosList').innerHTML=''; seenIds.clear(); };
-
-function ringAlarm(){
-  let a = document.getElementById('alarmSound');
-  a.play().catch(()=>{});
-  if(navigator.vibrate) navigator.vibrate([1000,200,1000,200,1000]);
-}
-
-function startListening(){
-  document.getElementById('conn').innerText = '● LIVE - Connected to Feminist-Guard Firebase ✅';
-  document.getElementById('conn').style.color = '#7aff9a';
-  const q = query(collection(db, "sos_alerts"), orderBy("time", "desc"));
-  onSnapshot(q, (snap)=>{
-    let html = '';
-    let docs = [];
-    snap.forEach(d=> docs.push({id:d.id, ...d.data()}));
-    if(docs.length===0){ document.getElementById('sosList').innerHTML='<p style="text-align:center;">No SOS yet - All safe ✅</p>'; return; }
-    docs.slice(0,20).forEach(s=>{
-      let isSafe = (s.status||'').includes('SAFE');
-      let isAccepted = s.status && s.status.includes('ACCEPTED');
-      // Ring only for NEW active SOS, not on first load, not for SAFE
-      if(!firstLoad && !seenIds.has(s.id) && !isSafe){
-        ringAlarm();
-        alert('🚨 NEW SOS! ' + (s.name||'Unknown') + ' needs help! Open Guard App!');
-      }
-      seenIds.add(s.id);
-      html += `<div class="alert ${isSafe?'safe':''} ${isAccepted?'accepted':''}">
-        <b style="font-size:15px;">${isSafe?'✅ SAFE': isAccepted?'🟡 GUARD ON WAY':'🚨 NEED HELP'} - ${s.name||'Unknown'}</b><br>
-        <small>📞 ${s.phone||''} • ${s.area||''} ${s.address||''}<br>⏰ ${s.timeText||s.time||''} • Source: ${s.source||''} • 🔋 ${s.battery||''}% • ID ****${s.idLast4||''}</small><br>
-        <a href="${s.link||'#'}" target="_blank" style="display:block;background:#4285F4;color:white;text-align:center;padding:12px;border-radius:10px;font-weight:800;text-decoration:none;margin:10px 0;">🧭 OPEN MAP - GO TO HER →</a>
-        <a href="tel:${s.phone||''}" style="display:block;background:#2d6a4f;color:white;text-align:center;padding:12px;border-radius:10px;font-weight:800;text-decoration:none;">📞 CALL HER NOW</a>
-        ${!isSafe && !isAccepted ? `<button class="btn" onclick="acceptSos('${s.id}','${s.name||''}')">✅ I ACCEPT - I'M GOING TO HER</button>` : ''}
-        ${isAccepted ? `<small style="color:#f5e6a3;">Accepted by: ${s.acceptedBy||''}</small>` : ''}
-        <small style="display:block;opacity:.6;margin-top:6px;">Status: ${s.status||''}</small>
-      </div>`;
-    });
-    document.getElementById('sosList').innerHTML = html;
-    firstLoad = false;
-  }, (err)=>{
-    document.getElementById('conn').innerText = '❌ Firebase Error: ' + err.message;
-    document.getElementById('conn').style.color = '#ff7a7a';
-  });
-}
-
-window.acceptSos = async function(id, name){
-  if(!guard) return alert('Login as guard first');
+let guard=null, seenIds=new Set(), firstLoad=true;
+const BOSS_CODE="FG-GUARD-2026";
+window.showReg=function(){document.getElementById('loginBox').style.display='none';document.getElementById('regBox').style.display='block';}
+window.showLogin=function(){document.getElementById('loginBox').style.display='block';document.getElementById('regBox').style.display='none';}
+window.guardRegister=async function(){
+  let n=document.getElementById('regName').value.trim(), p=document.getElementById('regPhone').value.trim(), id=document.getElementById('regID').value.trim(), pw=document.getElementById('regPass').value, pw2=document.getElementById('regPass2').value, code=document.getElementById('regCode').value.trim();
+  if(!n||!p||!id||!pw) return alert('Fill all fields *');
+  if(pw.length<6) return alert('Password min 6');
+  if(pw!==pw2) return alert('Passwords do not match');
+  if(code!==BOSS_CODE) return alert('❌ Wrong Guard Code. Ask Boss Nhlanhla for code.');
   try{
-    await updateDoc(doc(db, "sos_alerts", id), { status:'ACCEPTED - GUARD ON WAY', acceptedBy: guard.name + ' - ' + guard.phone, acceptedAt: new Date().toISOString() });
-    alert('✅ You accepted SOS for ' + name + '. Other guards will see you are going.');
+    let snap=await getDocs(query(collection(db,"guards"), where("phone","==",p)));
+    if(!snap.empty) return alert('Account exists with this phone. Log in.');
+    await addDoc(collection(db,"guards"),{name:n,phone:p,id:id,pass:pw,role:'Guard',created:new Date().toISOString(),active:true});
+    alert('✅ Guard Account Created! Now Log In.');
+    showLogin();
   }catch(e){ alert('Error: '+e.message); }
 };
-
-// Auto-login if guard already saved
-let saved = JSON.parse(localStorage.getItem('fg_guard')||'null');
-if(saved){ document.getElementById('guardName').value=saved.name; document.getElementById('guardPhone').value=saved.phone||''; }
-</script>
-</body></html>
+window.guardLogin=async function(){
+  let p=document.getElementById('loginPhone').value.trim(), pw=document.getElementById('loginPass').value;
+  if(!p||!pw) return alert('Enter phone + password');
+  try{
+    let snap=await getDocs(query(collection(db,"guards"), where("phone","==",p)));
+    if(snap.empty) return alert('❌ No guard account with this phone. Create account first.');
+    let g=null, gid=null; snap.forEach(d=>{g=d.data(); gid=d.id;});
+    if(g.pass!==pw) return alert('❌ Wrong password');
+    guard={...g,id:gid}; localStorage.setItem('fg_guard_v2',JSON.stringify(guard));
+    document.getElementById('authCard').style.display='none'; document.getElementById('dutyCard').style.display='block';
+    document.getElementById('dutyName').innerText=g.name; document.getElementById('dutyRole').innerText='- '+g.role;
+    startListening();
+  }catch(e){ alert('Error: '+e.message); }
+};
+window.guardLogout=function(){ localStorage.removeItem('fg_guard_v2'); location.reload(); };
+window.testSound=function(){ document.getElementById('alarmSound').play().catch(()=>{}); if(navigator.vibrate) navigator.vibrate([500,200,500]); alert('Sound works!'); };
+function ringAlarm(){ document.getElementById('alarmSound').play().catch(()=>{}); if(navigator.vibrate) navigator.vibrate([1000,200,1000,200,1000]); }
+function startListening(){
+  document.getElementById('conn').innerText='● LIVE - Connected ✅ AUTO SOS ON';
+  const q=query(collection(db,"sos_alerts"), orderBy("time","desc"));
+  onSnapshot(q,(snap)=>{
+    let html=''; let docs=[]; snap.forEach(d=>docs.push({id:d.id,...d.data()}));
+    if(docs.length===0){document.getElementById('sosList').innerHTML='<p style="text-align:center;">No SOS yet - All safe ✅</p>';return;}
+    docs.slice(0,20).forEach(s=>{
+      let isSafe=(s.status||'').includes('SAFE'); let isAcc=(s.status||'').includes('ACCEPTED');
+      if(!firstLoad && !seenIds.has(s.id) && !isSafe){ ringAlarm(); alert('🚨 NEW SOS AUTO! '+ (s.name||'')+' - Location: '+ (s.link||'')); }
+      seenIds.add(s.id);
+      html+=`<div class="alert ${isSafe?'safe':''} ${isAcc?'accepted':''}"><b>${isSafe?'✅ SAFE':isAcc?'🟡 GUARD ON WAY':'🚨 NEED HELP'} - ${s.name||'Unknown'}</b><br><small>📞 ${s.phone||''} • ${s.area||''} ${s.address||''}<br>⏰ ${s.timeText||''} • Source: ${s.source||''} • 🔋 ${s.battery||''}% • Moved: ${s.moved||''}</small><br><a href="${s.link||'#'}" target="_blank" style="display:block;background:#4285F4;color:white;text-align:center;padding:12px;border-radius:10px;font-weight:800;text-decoration:none;margin:10px 0;">🧭 OPEN MAP - GO TO HER →</a><a href="tel:${s.phone||''}" style="display:block;background:#2d6a4f;color:white;text-align:center;padding:12px;border-radius:10px;font-weight:800;text-decoration:none;">📞 CALL HER NOW</a>${!isSafe&&!isAcc?`<button class="btn" onclick="acceptSos('${s.id}','${s.name||''}')">✅ I ACCEPT - I'M GOING</button>`:''}<small style="display:block;opacity:.6;">Status: ${s.status||''} ${s.acceptedBy?'- Accepted by '+s.acceptedBy:''}</small></div>`;
+    });
+    document.getElementById('sosList').innerHTML=html; firstLoad=false;
+  });
+}
+window.acceptSos=async function(id,name){ if(!guard) return alert('Login first'); try{ await updateDoc(doc(db,"sos_alerts",id),{status:'ACCEPTED - GUARD ON WAY',acceptedBy:guard.name+' - '+guard.phone,acceptedAt:new Date().toISOString()}); alert('✅ You accepted for '+name); }catch(e){alert(e.message);} };
+// Auto login if saved
+let saved=JSON.parse(localStorage.getItem('fg_guard_v2')||'null');
+if(saved){ guard=saved; document.getElementById('authCard').style.display='none'; document.getElementById('dutyCard').style.display='block'; document.getElementById('dutyName').innerText=saved.name; startListening(); }
+</script></body></html>
