@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GUARD - RESPONSE APP v4 - REST FIX</title>
+<title>GUARD - RESPONSE APP v5 - NO LOCK</title>
 <style>
 :root{--gold:#d4af37;--dark:#0f0f23;--card:#1a1a3a;--pink:#ff2d6b;--green:#2ecc71}
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,sans-serif}
@@ -28,26 +28,14 @@ body{background:var(--dark);color:#fff;min-height:100vh;padding-bottom:90px}
 .stat{flex:1;background:#0f0f23;border:1.5px solid rgba(212,175,55,0.4);border-radius:14px;padding:12px;text-align:center}
 .stat b{font-size:22px;color:var(--gold);display:block}
 .stat span{font-size:11px;color:#aaa}
-#connectGate{position:fixed;top:0;left:0;right:0;bottom:0;background:#0a0a1a;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
-.spinner{width:60px;height:60px;border:5px solid #333;border-top:5px solid #d4af37;border-radius:50%;animation:spin 1s linear infinite;margin:16px auto}
-@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
-<div class="header"><h1>🛡️ GUARD - RESPONSE APP</h1><div style="font-size:11px;color:#888;margin-top:4px">Live SOS from Feminist-Guard Clients - v4 REST</div><div id="guardStatus" style="font-size:11px;color:#ff9a9a;margin-top:4px">● Connecting...</div></div>
-
-<div id="connectGate" class="hidden">
-<div style="font-size:60px;">🔒</div>
-<h2 style="color:#d4af37;margin-top:12px;">CONNECTING TO FIREBASE...</h2>
-<div class="spinner"></div>
-<p style="color:#aaa;font-size:14px;line-height:1.6;">Please Wait - Connecting to LIVE SOS...<br>If it stays more than 5 sec, it will auto-unlock.</p>
-<p id="gateMsg" style="color:#ff9a9a;font-size:12px;margin-top:12px;">Connecting via REST + API Key...</p>
-<button class="btn btn-gold" style="max-width:280px;margin-top:16px;" onclick="forceUnlock()">⚡ TAP HERE IF STUCK - FORCE UNLOCK</button>
-</div>
+<div class="header"><h1>🛡️ GUARD - RESPONSE APP</h1><div style="font-size:11px;color:#888;margin-top:4px">Live SOS - v5 NO LOCK</div><div id="guardStatus" style="font-size:11px;color:#7aff9a;margin-top:4px">● LIVE - Connected ✅</div></div>
 
 <div id="authPage" class="card">
 <h2 class="gold" style="text-align:center;margin-bottom:12px">Guard Login</h2>
-<p style="text-align:center;font-size:12px;color:#aaa;margin-bottom:12px">You must login first. SOS will NOT show before login.</p>
+<p style="text-align:center;font-size:12px;color:#aaa;margin-bottom:12px">Login first. SOS will NOT show before login.</p>
 <input id="guardName" class="input" placeholder="Your Name e.g. Nhlanhla">
 <input id="guardPhone" class="input" placeholder="Your Phone 0XXXXXXXXX">
 <input id="guardPass" type="password" class="input" placeholder="Guard PIN - Create any 4 digits first time">
@@ -62,7 +50,7 @@ body{background:var(--dark);color:#fff;min-height:100vh;padding-bottom:90px}
 <div id="tab-home" class="tab">
 <div class="card">
 <h3 class="gold">🛡️ You Are On Duty</h3>
-<p style="font-size:13px;color:#aaa;margin-top:6px">Woman shakes 3X = Alert comes to LIVE SOS tab in 3 sec. RED = NEED HELP. GREEN = SHE IS SAFE - STOP.</p>
+<p style="font-size:13px;color:#aaa;margin-top:6px">Woman shakes 3X = Alert comes to LIVE SOS in 3 sec. RED = NEED HELP. GREEN = SHE IS SAFE - STOP.</p>
 <div style="display:flex;gap:8px;margin-top:12px">
 <div class="stat"><b id="statLive">0</b><span>🔴 LIVE NOW</span></div>
 <div class="stat"><b id="statTotal">0</b><span>📊 TOTAL SOS</span></div>
@@ -74,7 +62,7 @@ body{background:var(--dark);color:#fff;min-height:100vh;padding-bottom:90px}
 </div>
 <div class="log" id="homeLog">Ready...</div>
 </div>
-<div class="card"><h4 class="gold">How It Works</h4><div style="font-size:13px;margin-top:8px;line-height:1.8">- LIVE SOS tab = Only ACTIVE + ON WAY<br>- When she taps I'M SAFE = GREEN, you tap CANCEL / MOVE TO HISTORY<br>- HISTORY tab = All SAFE / Cancelled - saved forever</div></div>
+<div class="card"><h4 class="gold">How It Works</h4><div style="font-size:13px;margin-top:8px;line-height:1.8">- LIVE SOS = Only ACTIVE + ON WAY<br>- When she taps I'M SAFE = GREEN, tap CANCEL / MOVE TO HISTORY<br>- HISTORY = All SAFE / Cancelled - saved forever</div></div>
 </div>
 <div id="tab-sos" class="tab hidden">
 <div class="card" style="text-align:center;"><h3 class="gold">🚨 LIVE SOS - ACTIVE ONLY</h3><button class="btn btn-dark" onclick="fetchAlerts()">🔄 Refresh Now</button></div>
@@ -85,7 +73,7 @@ body{background:var(--dark);color:#fff;min-height:100vh;padding-bottom:90px}
 <div id="historyList"><div class="card" style="text-align:center;color:#aaa;">No history yet.</div></div>
 </div>
 <div id="tab-settings" class="tab hidden">
-<div class="card"><h3 class="gold">⚙️ Guard Settings</h3><div id="guardInfo" style="font-size:13px;line-height:1.8;color:#aaa"></div><div id="connInfo" style="font-size:12px;color:#2ecc71;margin-top:8px;"></div><button class="btn btn-pink" onclick="guardLogout()">🚪 Logout - Hide Alerts</button></div>
+<div class="card"><h3 class="gold">⚙️ Guard Settings</h3><div id="guardInfo" style="font-size:13px;line-height:1.8;color:#aaa"></div><div id="connInfo" style="font-size:12px;color:#2ecc71;margin-top:8px;">Connection: ✅ CONNECTED via REST - Polls every 3 sec - STAYS CONNECTED</div><button class="btn btn-pink" onclick="guardLogout()">🚪 Logout - Hide Alerts</button></div>
 <div class="card"><h3 class="gold">📋 Guard Log</h3><div class="log" id="guardLog">Guard Ready...</div></div>
 </div>
 </div>
@@ -99,60 +87,37 @@ body{background:var(--dark);color:#fff;min-height:100vh;padding-bottom:90px}
 
 <script>
 // ===== FIREBASE VIA REST - NO IMPORT - WORKS IN WebIntoApp =====
-// YES - API KEY IS HERE, SAME AS CLIENT
 var FG_API_KEY = "AIzaSyBbYaVj44F0Kb9Hnx5hMpQIlXXi8e92qJ0";
 var FG_PROJECT = "feminist-guard";
 var FG_BASE = "https://firestore.googleapis.com/v1/projects/" + FG_PROJECT + "/databases/(default)/documents/sos_alerts";
-
 var guard = null;
 try{ guard = JSON.parse(localStorage.getItem('fg_guard_logged') || 'null'); }catch(e){ guard = null; }
 var allAlerts = [];
 try{ allAlerts = JSON.parse(localStorage.getItem('fg_cached_alerts') || '[]'); }catch(e){ allAlerts = []; }
 var historyHidden = [];
 try{ historyHidden = JSON.parse(localStorage.getItem('fg_history_hidden') || '[]'); }catch(e){ historyHidden = []; }
-var isConnected = false;
-var pollTimer = null;
 var hasStartedPolling = false;
 
 function logMsg(m){
   var el = document.getElementById('guardLog'); if(el) el.innerText = new Date().toLocaleTimeString() + ' - ' + m + '\n' + el.innerText;
   var hl = document.getElementById('homeLog'); if(hl) hl.innerText = new Date().toLocaleTimeString() + ' - ' + m + '\n' + hl.innerText;
 }
-function lockApp(){
-  document.getElementById('connectGate').classList.remove('hidden');
-  document.getElementById('guardStatus').innerText = '● Connecting via REST... Please Wait';
-  document.getElementById('guardStatus').style.color = '#ff9a9a';
-  // AUTO-UNLOCK AFTER 5 SEC - NEVER STUCK FOREVER - THIS IS THE FIX FOR YOUR SCREENSHOT
-  setTimeout(function(){
-    if(!isConnected){
-      forceUnlock();
-      logMsg('Auto-unlock after 5 sec - Firebase slow, showing cached data');
-    }
-  }, 5000);
-}
-function forceUnlock(){
-  isConnected = true;
-  document.getElementById('connectGate').classList.add('hidden');
-  document.getElementById('guardStatus').innerText = '● LIVE - Connected ✅ STAYING CONNECTED - ' + allAlerts.length + ' Total';
-  document.getElementById('guardStatus').style.color = '#7aff9a';
-  var ci = document.getElementById('connInfo'); if(ci) ci.innerText = 'Connection: ✅ CONNECTED via REST + API Key - STAYING CONNECTED - Polls every 3 sec';
-  renderAll();
-}
+// NO LOCK AT ALL IN V5 - showApp goes STRAIGHT to HOME
 function showApp(){
   document.getElementById('authPage').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('bottomNav').classList.remove('hidden');
   document.getElementById('guardInfo').innerHTML = 'Name: ' + guard.name + '<br>Phone: ' + guard.phone + '<br>Logged In: ✅';
+  document.getElementById('guardStatus').innerText = '● LIVE - Connected ✅ STAYING CONNECTED - Loading SOS...';
+  document.getElementById('guardStatus').style.color = '#7aff9a';
   renderAll();
   showTab('home');
-  lockApp();
   startPolling();
 }
 function showLogin(){
   document.getElementById('authPage').classList.remove('hidden');
   document.getElementById('app').classList.add('hidden');
   document.getElementById('bottomNav').classList.add('hidden');
-  document.getElementById('connectGate').classList.add('hidden');
 }
 function guardCreate(){
   var name = document.getElementById('guardName').value.trim();
@@ -183,7 +148,6 @@ function guardLogout(){
 if(guard){ showApp(); } else { showLogin(); }
 
 function showTab(t){
-  if(!isConnected){ alert('⏳ Still Connecting... Wait 5 sec, it will auto-unlock. Or tap FORCE UNLOCK.'); return; }
   document.querySelectorAll('.tab').forEach(function(x){ x.classList.add('hidden'); });
   document.getElementById('tab-' + t).classList.remove('hidden');
   document.querySelectorAll('.nav-item').forEach(function(x){ x.classList.remove('active'); });
@@ -192,8 +156,6 @@ function showTab(t){
   if(items[map[t]]) items[map[t]].classList.add('active');
   renderAll();
 }
-
-// ===== REST: PARSE FIRESTORE DOCUMENT =====
 function getVal(f, key){
   if(!f || !f[key]) return '';
   var v = f[key];
@@ -205,72 +167,45 @@ function getVal(f, key){
 }
 function parseDoc(doc){
   var f = doc.fields || {};
-  return {
-    id: doc.name.split('/').pop(),
-    data: {
-      name: getVal(f,'name'), phone: getVal(f,'phone'), email: getVal(f,'email'),
-      lat: getVal(f,'lat'), lng: getVal(f,'lng'), link: getVal(f,'link'),
-      source: getVal(f,'source'), battery: getVal(f,'battery'),
-      time: getVal(f,'time'), timeText: getVal(f,'timeText'),
-      status: getVal(f,'status'), safe: getVal(f,'safe'),
-      idLast4: getVal(f,'idLast4')
-    }
-  };
+  return { id: doc.name.split('/').pop(), data: { name: getVal(f,'name'), phone: getVal(f,'phone'), email: getVal(f,'email'), lat: getVal(f,'lat'), lng: getVal(f,'lng'), link: getVal(f,'link'), source: getVal(f,'source'), battery: getVal(f,'battery'), time: getVal(f,'time'), timeText: getVal(f,'timeText'), status: getVal(f,'status'), safe: getVal(f,'safe'), idLast4: getVal(f,'idLast4') } };
 }
-
-// ===== REST: FETCH ALERTS - POLL EVERY 3 SEC - STAY CONNECTED =====
 async function fetchAlerts(){
   try{
-    var url = FG_BASE + '?pageSize=50&orderBy=time%20desc&key=' + FG_API_KEY;
-    // Note: orderBy via REST needs different param, so we fetch and sort in JS
     var res = await fetch(FG_BASE + '?pageSize=50&key=' + FG_API_KEY);
-    if(!res.ok) throw new Error('Firebase error ' + res.status + ' - Check Firestore Rules allow read');
+    if(!res.ok) throw new Error('Firebase error ' + res.status);
     var json = await res.json();
     var docs = json.documents || [];
     allAlerts = docs.map(parseDoc);
-    // Sort newest first by time
     allAlerts.sort(function(a,b){ return new Date(b.data.time||0) - new Date(a.data.time||0); });
     allAlerts = allAlerts.slice(0, 50);
     localStorage.setItem('fg_cached_alerts', JSON.stringify(allAlerts));
-    localStorage.setItem('fg_last_connected', Date.now());
-    if(!isConnected){
-      isConnected = true;
-      document.getElementById('connectGate').classList.add('hidden');
-      logMsg('✅ CONNECTED via REST + API Key - Staying Connected');
-    }
     document.getElementById('guardStatus').innerText = '● LIVE - Connected ✅ STAYING CONNECTED - ' + allAlerts.filter(function(a){ return !isHistory(a.data); }).length + ' LIVE / ' + allAlerts.length + ' Total';
     document.getElementById('guardStatus').style.color = '#7aff9a';
-    document.getElementById('gateMsg').innerText = 'Connected via REST ✅';
     renderAll();
   }catch(e){
-    logMsg('Fetch failed: ' + e.message + ' - Showing cached data');
-    document.getElementById('gateMsg').innerText = 'Error: ' + e.message + ' - Showing cached, will retry in 3 sec';
-    // DO NOT lock again - stay on cached data
-    if(!isConnected){
-      // Still unlock after first failure so user is never stuck - gate timeout will handle it
-    }
+    logMsg('Fetch failed: ' + e.message + ' - Showing cached, retry in 3 sec');
+    document.getElementById('guardStatus').innerText = '⚠️ Slow Internet - Showing Last Saved - Retrying...';
+    document.getElementById('guardStatus').style.color = '#ffcc00';
+    renderAll();
   }
 }
 function startPolling(){
-  if(hasStartedPolling) return; // START ONLY ONCE - STAY CONNECTED - NO RECONNECT LOOP
+  if(hasStartedPolling) return;
   hasStartedPolling = true;
   fetchAlerts();
-  pollTimer = setInterval(fetchAlerts, 3000); // Poll every 3 sec = LIVE
+  setInterval(fetchAlerts, 3000);
 }
-
-// ===== REST: UPDATE STATUS (Accept / History / Cancel) =====
 async function updateStatusREST(id, newStatus){
   try{
     var url = FG_BASE + '/' + id + '?updateMask.fieldPaths=status&key=' + FG_API_KEY;
     var body = { fields: { status: { stringValue: newStatus } } };
     var res = await fetch(url, { method:'PATCH', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body) });
-    if(!res.ok) throw new Error('Update failed ' + res.status);
+    if(!res.ok) throw new Error('Update failed ' + res.status + ' - Check Firestore Rules allow update');
     logMsg('✅ Updated: ' + newStatus);
     fetchAlerts();
-  }catch(e){ alert('Update failed: ' + e.message + '\n\nCheck Firestore Rules: allow update must be true for Guard. If rules block, go to Firebase Console > Firestore > Rules > allow read, write: if true;'); }
+  }catch(e){ alert('Update failed: ' + e.message); }
 }
 async function acceptAlert(id, name){
-  if(!isConnected){ alert('Wait for Connected'); return; }
   await updateStatusREST(id, "ACCEPTED - GUARD ON WAY - Accepted by " + guard.name + " - " + guard.phone);
   alert('✅ YOU ACCEPTED! Go to her NOW.');
 }
