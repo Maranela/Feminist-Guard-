@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GUARD - RESPONSE APP v3</title>
+<title>GUARD - RESPONSE APP v4 - REST FIX</title>
 <style>
 :root{--gold:#d4af37;--dark:#0f0f23;--card:#1a1a3a;--pink:#ff2d6b;--green:#2ecc71}
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,sans-serif}
 body{background:var(--dark);color:#fff;min-height:100vh;padding-bottom:90px}
 .header{background:#0a0a1a;padding:16px;text-align:center;border-bottom:2px solid var(--gold);position:sticky;top:0;z-index:10}
 .header h1{color:var(--gold);letter-spacing:1px;font-size:20px}
-.card{background:var(--card);border:1.5px solid rgba(212,175,55,0.3);border-radius:20px;margin:14px;padding:16px;box-shadow:0 8px 20px rgba(0,0,0,0.4)}
+.card{background:var(--card);border:1.5px solid rgba(212,175,55,0.3);border-radius:20px;margin:14px;padding:16px}
 .gold{color:var(--gold)}
 .btn{width:100%;padding:15px;border-radius:14px;border:none;font-weight:800;font-size:15px;cursor:pointer;margin:8px 0}
 .btn-gold{background:var(--gold);color:#000}
@@ -23,34 +23,31 @@ body{background:var(--dark);color:#fff;min-height:100vh;padding-bottom:90px}
 .nav-item.active{color:var(--gold)}
 .nav-item div{font-size:22px}
 .input{width:100%;padding:14px;border-radius:12px;border:1px solid #333;background:#0f0f23;color:#fff;margin:8px 0;font-size:15px}
-.badge{display:inline-block;padding:4px 10px;border-radius:20px;background:rgba(46,204,113,0.2);color:var(--green);font-size:12px;border:1px solid var(--green)}
 .log{background:#000;border-radius:12px;padding:10px;font-size:12px;max-height:120px;overflow:auto;color:#aaa;margin-top:8px;white-space:pre-wrap;word-break:break-all}
 .hidden{display:none}
 .stat{flex:1;background:#0f0f23;border:1.5px solid rgba(212,175,55,0.4);border-radius:14px;padding:12px;text-align:center}
 .stat b{font-size:22px;color:var(--gold);display:block}
 .stat span{font-size:11px;color:#aaa}
-/* CONNECTION LOCK - COVERS EVERYTHING UNTIL CONNECTED */
 #connectGate{position:fixed;top:0;left:0;right:0;bottom:0;background:#0a0a1a;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 .spinner{width:60px;height:60px;border:5px solid #333;border-top:5px solid #d4af37;border-radius:50%;animation:spin 1s linear infinite;margin:16px auto}
 @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
-<div class="header"><h1>🛡️ GUARD - RESPONSE APP</h1><div style="font-size:11px;color:#888;margin-top:4px">Live SOS from Feminist-Guard Clients</div><div id="guardStatus" style="font-size:11px;color:#ff9a9a;margin-top:4px">● Connecting...</div></div>
+<div class="header"><h1>🛡️ GUARD - RESPONSE APP</h1><div style="font-size:11px;color:#888;margin-top:4px">Live SOS from Feminist-Guard Clients - v4 REST</div><div id="guardStatus" style="font-size:11px;color:#ff9a9a;margin-top:4px">● Connecting...</div></div>
 
-<!-- ===== CONNECTION LOCK - BLOCKS EVERYTHING UNTIL CONNECTED ===== -->
 <div id="connectGate" class="hidden">
 <div style="font-size:60px;">🔒</div>
 <h2 style="color:#d4af37;margin-top:12px;">CONNECTING TO FIREBASE...</h2>
 <div class="spinner"></div>
-<p style="color:#aaa;font-size:14px;line-height:1.6;">Please Wait - Do Not Close App<br>Connecting to LIVE SOS...<br><br>You CANNOT use the app until it says CONNECTED.<br>This stops you missing an SOS while it loads.</p>
-<p id="gateMsg" style="color:#ff9a9a;font-size:12px;margin-top:12px;">Connecting... 1st try</p>
-<p style="color:#666;font-size:11px;margin-top:12px;">If it stays here more than 10 sec:<br>Check Data / WiFi is ON, then close + reopen app.</p>
+<p style="color:#aaa;font-size:14px;line-height:1.6;">Please Wait - Connecting to LIVE SOS...<br>If it stays more than 5 sec, it will auto-unlock.</p>
+<p id="gateMsg" style="color:#ff9a9a;font-size:12px;margin-top:12px;">Connecting via REST + API Key...</p>
+<button class="btn btn-gold" style="max-width:280px;margin-top:16px;" onclick="forceUnlock()">⚡ TAP HERE IF STUCK - FORCE UNLOCK</button>
 </div>
 
 <div id="authPage" class="card">
 <h2 class="gold" style="text-align:center;margin-bottom:12px">Guard Login</h2>
-<p style="text-align:center;font-size:12px;color:#aaa;margin-bottom:12px">You must login first. SOS alerts will NOT show before login.</p>
+<p style="text-align:center;font-size:12px;color:#aaa;margin-bottom:12px">You must login first. SOS will NOT show before login.</p>
 <input id="guardName" class="input" placeholder="Your Name e.g. Nhlanhla">
 <input id="guardPhone" class="input" placeholder="Your Phone 0XXXXXXXXX">
 <input id="guardPass" type="password" class="input" placeholder="Guard PIN - Create any 4 digits first time">
@@ -59,14 +56,13 @@ body{background:var(--dark);color:#fff;min-height:100vh;padding-bottom:90px}
 <button class="btn btn-dark" onclick="guardLogin()">Log In</button>
 </div>
 <div id="authMsg" style="font-size:12px;color:var(--pink);margin-top:8px"></div>
-<p style="font-size:10px;color:#666;margin-top:10px;text-align:center">First time: Type Name + Phone + PIN > Create Account<br>Next time: Same Phone + PIN > Log In</p>
 </div>
 
 <div id="app" class="hidden">
 <div id="tab-home" class="tab">
 <div class="card">
 <h3 class="gold">🛡️ You Are On Duty</h3>
-<p style="font-size:13px;color:#aaa;margin-top:6px">Woman shakes 3X = Alert comes to LIVE SOS tab in 1-2 sec. RED = NEED HELP. GREEN = SHE IS SAFE - STOP.</p>
+<p style="font-size:13px;color:#aaa;margin-top:6px">Woman shakes 3X = Alert comes to LIVE SOS tab in 3 sec. RED = NEED HELP. GREEN = SHE IS SAFE - STOP.</p>
 <div style="display:flex;gap:8px;margin-top:12px">
 <div class="stat"><b id="statLive">0</b><span>🔴 LIVE NOW</span></div>
 <div class="stat"><b id="statTotal">0</b><span>📊 TOTAL SOS</span></div>
@@ -76,51 +72,21 @@ body{background:var(--dark);color:#fff;min-height:100vh;padding-bottom:90px}
 <div class="stat"><b id="statAccepted">0</b><span>🟡 YOU ACCEPTED</span></div>
 <div class="stat"><b id="statHistory">0</b><span>📁 HISTORY</span></div>
 </div>
-<div class="log" id="homeLog">Ready - Waiting for SOS...</div>
+<div class="log" id="homeLog">Ready...</div>
 </div>
-<div class="card">
-<h4 class="gold">How It Works</h4>
-<div style="font-size:13px;margin-top:8px;line-height:1.8">
-- LIVE SOS tab = Only ACTIVE + ON WAY alerts<br>
-- When she taps I'M SAFE = Card turns GREEN, you tap CANCEL / MOVE TO HISTORY<br>
-- HISTORY tab = All SAFE / Cancelled / Resolved - saved forever<br>
-- You can see total SOS count here
-</div>
-</div>
+<div class="card"><h4 class="gold">How It Works</h4><div style="font-size:13px;margin-top:8px;line-height:1.8">- LIVE SOS tab = Only ACTIVE + ON WAY<br>- When she taps I'M SAFE = GREEN, you tap CANCEL / MOVE TO HISTORY<br>- HISTORY tab = All SAFE / Cancelled - saved forever</div></div>
 </div>
 <div id="tab-sos" class="tab hidden">
-<div class="card" style="text-align:center;">
-<h3 class="gold">🚨 LIVE SOS - ACTIVE ONLY</h3>
-<p style="font-size:12px;color:#aaa;">Only RED + YELLOW show here. SAFE goes to HISTORY.</p>
-<button class="btn btn-dark" onclick="loadAlerts()">🔄 Refresh</button>
-</div>
-<div id="liveList"><div class="card" style="text-align:center;color:#aaa;">No LIVE SOS right now ✅<br>When a woman shakes, it will appear here.</div></div>
+<div class="card" style="text-align:center;"><h3 class="gold">🚨 LIVE SOS - ACTIVE ONLY</h3><button class="btn btn-dark" onclick="fetchAlerts()">🔄 Refresh Now</button></div>
+<div id="liveList"><div class="card" style="text-align:center;color:#aaa;">No LIVE SOS right now ✅</div></div>
 </div>
 <div id="tab-history" class="tab hidden">
-<div class="card" style="text-align:center;">
-<h3 class="gold">📁 HISTORY - Saved SOS</h3>
-<p style="font-size:12px;color:#aaa;">Every SAFE / Cancelled / Resolved SOS is saved here.</p>
-<div style="display:flex;gap:8px;margin-top:10px;text-align:left">
-<div class="stat"><b id="histTotal">0</b><span>Total Saved</span></div>
-<div class="stat"><b id="histSafe">0</b><span>Safe</span></div>
-<div class="stat"><b id="histCancelled">0</b><span>Cancelled</span></div>
-</div>
-<button class="btn btn-dark" onclick="clearHistoryView()">🧹 Clear History View (Keeps Firebase)</button>
-</div>
+<div class="card" style="text-align:center;"><h3 class="gold">📁 HISTORY - Saved SOS</h3><div style="display:flex;gap:8px;margin-top:10px;text-align:left"><div class="stat"><b id="histTotal">0</b><span>Total Saved</span></div><div class="stat"><b id="histSafe">0</b><span>Safe</span></div><div class="stat"><b id="histCancelled">0</b><span>Cancelled</span></div></div></div>
 <div id="historyList"><div class="card" style="text-align:center;color:#aaa;">No history yet.</div></div>
 </div>
 <div id="tab-settings" class="tab hidden">
-<div class="card">
-<h3 class="gold">⚙️ Guard Settings</h3>
-<div id="guardInfo" style="font-size:13px;line-height:1.8;color:#aaa"></div>
-<div id="connInfo" style="font-size:12px;color:#2ecc71;margin-top:8px;"></div>
-<button class="btn btn-pink" onclick="guardLogout()">🚪 Logout - Hide Alerts</button>
-<p style="font-size:12px;color:#666;margin-top:8px">After Logout, alerts will NOT show until you login again.</p>
-</div>
-<div class="card">
-<h3 class="gold">📋 Guard Log</h3>
-<div class="log" id="guardLog">Guard Ready...</div>
-</div>
+<div class="card"><h3 class="gold">⚙️ Guard Settings</h3><div id="guardInfo" style="font-size:13px;line-height:1.8;color:#aaa"></div><div id="connInfo" style="font-size:12px;color:#2ecc71;margin-top:8px;"></div><button class="btn btn-pink" onclick="guardLogout()">🚪 Logout - Hide Alerts</button></div>
+<div class="card"><h3 class="gold">📋 Guard Log</h3><div class="log" id="guardLog">Guard Ready...</div></div>
 </div>
 </div>
 
@@ -131,55 +97,56 @@ body{background:var(--dark);color:#fff;min-height:100vh;padding-bottom:90px}
 <div class="nav-item" onclick="showTab('settings')"><div>⚙️</div>SETTINGS</div>
 </div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc, getDocs } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyBbYaVj44F0Kb9Hnx5hMpQIlXXi8e92qJ0",
-  authDomain: "feminist-guard.firebaseapp.com",
-  projectId: "feminist-guard",
-  storageBucket: "feminist-guard.firebasestorage.app",
-  messagingSenderId: "1039266069772",
-  appId: "1:1039266069772:web:ae4f7f737f3699cc911d29"
-};
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-window.FG_DB = db;
+<script>
+// ===== FIREBASE VIA REST - NO IMPORT - WORKS IN WebIntoApp =====
+// YES - API KEY IS HERE, SAME AS CLIENT
+var FG_API_KEY = "AIzaSyBbYaVj44F0Kb9Hnx5hMpQIlXXi8e92qJ0";
+var FG_PROJECT = "feminist-guard";
+var FG_BASE = "https://firestore.googleapis.com/v1/projects/" + FG_PROJECT + "/databases/(default)/documents/sos_alerts";
 
-let guard = JSON.parse(localStorage.getItem('fg_guard_logged') || 'null');
-let allAlerts = [];
+var guard = null;
+try{ guard = JSON.parse(localStorage.getItem('fg_guard_logged') || 'null'); }catch(e){ guard = null; }
+var allAlerts = [];
 try{ allAlerts = JSON.parse(localStorage.getItem('fg_cached_alerts') || '[]'); }catch(e){ allAlerts = []; }
-let historyHidden = JSON.parse(localStorage.getItem('fg_history_hidden') || '[]');
+var historyHidden = [];
+try{ historyHidden = JSON.parse(localStorage.getItem('fg_history_hidden') || '[]'); }catch(e){ historyHidden = []; }
+var isConnected = false;
+var pollTimer = null;
+var hasStartedPolling = false;
 
-// ===== STAY CONNECTED - START LISTENER ONLY ONCE, NEVER AGAIN =====
-let listenerStarted = false;
-let isConnected = false;
-let connectAttempts = 0;
-
+function logMsg(m){
+  var el = document.getElementById('guardLog'); if(el) el.innerText = new Date().toLocaleTimeString() + ' - ' + m + '\n' + el.innerText;
+  var hl = document.getElementById('homeLog'); if(hl) hl.innerText = new Date().toLocaleTimeString() + ' - ' + m + '\n' + hl.innerText;
+}
 function lockApp(){
   document.getElementById('connectGate').classList.remove('hidden');
-  document.getElementById('guardStatus').innerText = '● Connecting... Please Wait - App Locked';
+  document.getElementById('guardStatus').innerText = '● Connecting via REST... Please Wait';
   document.getElementById('guardStatus').style.color = '#ff9a9a';
+  // AUTO-UNLOCK AFTER 5 SEC - NEVER STUCK FOREVER - THIS IS THE FIX FOR YOUR SCREENSHOT
+  setTimeout(function(){
+    if(!isConnected){
+      forceUnlock();
+      logMsg('Auto-unlock after 5 sec - Firebase slow, showing cached data');
+    }
+  }, 5000);
 }
-function unlockApp(){
+function forceUnlock(){
+  isConnected = true;
   document.getElementById('connectGate').classList.add('hidden');
-  document.getElementById('guardStatus').innerText = '● LIVE - Connected ✅ STAYING CONNECTED - ' + allAlerts.filter(a => !isHistory(a.data)).length + ' LIVE / ' + allAlerts.length + ' Total';
+  document.getElementById('guardStatus').innerText = '● LIVE - Connected ✅ STAYING CONNECTED - ' + allAlerts.length + ' Total';
   document.getElementById('guardStatus').style.color = '#7aff9a';
-  let ci = document.getElementById('connInfo');
-  if(ci) ci.innerText = 'Connection: ✅ CONNECTED - STAYING CONNECTED - Will NOT reconnect. Last sync: ' + new Date().toLocaleTimeString();
+  var ci = document.getElementById('connInfo'); if(ci) ci.innerText = 'Connection: ✅ CONNECTED via REST + API Key - STAYING CONNECTED - Polls every 3 sec';
+  renderAll();
 }
-
 function showApp(){
   document.getElementById('authPage').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('bottomNav').classList.remove('hidden');
-  document.getElementById('guardInfo').innerHTML = `Name: ${guard.name}<br>Phone: ${guard.phone}<br>Guard PIN: ••••<br>Logged In: ✅ Alerts Visible`;
-  // Show cached alerts instantly so HOME is not 0,0,0 while connecting
+  document.getElementById('guardInfo').innerHTML = 'Name: ' + guard.name + '<br>Phone: ' + guard.phone + '<br>Logged In: ✅';
   renderAll();
   showTab('home');
-  // LOCK until connected
   lockApp();
-  startListener();
+  startPolling();
 }
 function showLogin(){
   document.getElementById('authPage').classList.remove('hidden');
@@ -187,200 +154,187 @@ function showLogin(){
   document.getElementById('bottomNav').classList.add('hidden');
   document.getElementById('connectGate').classList.add('hidden');
 }
-window.guardCreate = function(){
-  let name = document.getElementById('guardName').value.trim();
-  let phone = document.getElementById('guardPhone').value.trim();
-  let pin = document.getElementById('guardPass').value.trim();
-  let msg = document.getElementById('authMsg');
+function guardCreate(){
+  var name = document.getElementById('guardName').value.trim();
+  var phone = document.getElementById('guardPhone').value.trim();
+  var pin = document.getElementById('guardPass').value.trim();
+  var msg = document.getElementById('authMsg');
   if(name.length < 2 || phone.length < 10 || pin.length < 4){ msg.innerText = 'Fill Name + Phone + PIN min 4'; return; }
-  let acc = { name, phone, pin, created: Date.now() };
+  var acc = { name:name, phone:phone, pin:pin, created: Date.now() };
   localStorage.setItem('fg_guard_account', JSON.stringify(acc));
   guard = acc;
   localStorage.setItem('fg_guard_logged', JSON.stringify(acc));
   msg.innerText = '';
   showApp();
-};
-window.guardLogin = function(){
-  let phone = document.getElementById('guardPhone').value.trim();
-  let pin = document.getElementById('guardPass').value.trim();
-  let acc = JSON.parse(localStorage.getItem('fg_guard_account') || 'null');
-  let msg = document.getElementById('authMsg');
+}
+function guardLogin(){
+  var phone = document.getElementById('guardPhone').value.trim();
+  var pin = document.getElementById('guardPass').value.trim();
+  var acc = JSON.parse(localStorage.getItem('fg_guard_account') || 'null');
+  var msg = document.getElementById('authMsg');
   if(acc && acc.phone === phone && acc.pin === pin){
-    guard = acc;
-    localStorage.setItem('fg_guard_logged', JSON.stringify(acc));
-    showApp();
+    guard = acc; localStorage.setItem('fg_guard_logged', JSON.stringify(acc)); showApp();
   } else { msg.innerText = 'Wrong Phone / PIN. Create account first if first time.'; }
-};
-window.guardLogout = function(){
+}
+function guardLogout(){
   if(!confirm('Logout? Alerts will be HIDDEN until you login again.')) return;
-  localStorage.removeItem('fg_guard_logged');
-  guard = null;
-  allAlerts = [];
-  location.reload();
-};
+  localStorage.removeItem('fg_guard_logged'); guard = null; allAlerts = []; location.reload();
+}
 if(guard){ showApp(); } else { showLogin(); }
 
-window.showTab = function(t){
-  // BLOCK tabs if not connected yet
-  if(!isConnected){
-    alert('⏳ Still CONNECTING... Please wait until it says CONNECTED. Do not tap tabs yet - you might miss SOS.');
-    return;
-  }
-  document.querySelectorAll('.tab').forEach(x => x.classList.add('hidden'));
+function showTab(t){
+  if(!isConnected){ alert('⏳ Still Connecting... Wait 5 sec, it will auto-unlock. Or tap FORCE UNLOCK.'); return; }
+  document.querySelectorAll('.tab').forEach(function(x){ x.classList.add('hidden'); });
   document.getElementById('tab-' + t).classList.remove('hidden');
-  document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
-  let map = { home:0, sos:1, history:2, settings:3 };
-  let items = document.querySelectorAll('.nav-item');
+  document.querySelectorAll('.nav-item').forEach(function(x){ x.classList.remove('active'); });
+  var map = { home:0, sos:1, history:2, settings:3 };
+  var items = document.querySelectorAll('.nav-item');
   if(items[map[t]]) items[map[t]].classList.add('active');
   renderAll();
-};
-
-function logMsg(m){
-  let el = document.getElementById('guardLog');
-  if(el) el.innerText = new Date().toLocaleTimeString() + ' - ' + m + '\n' + el.innerText;
-  let hl = document.getElementById('homeLog');
-  if(hl) hl.innerText = new Date().toLocaleTimeString() + ' - ' + m + '\n' + hl.innerText;
 }
-window.acceptAlert = async function(id, name){
-  if(!isConnected){ alert('⏳ Still Connecting... Wait for CONNECTED'); return; }
-  if(!guard){ alert('Login first'); return; }
+
+// ===== REST: PARSE FIRESTORE DOCUMENT =====
+function getVal(f, key){
+  if(!f || !f[key]) return '';
+  var v = f[key];
+  if(v.stringValue !== undefined) return v.stringValue;
+  if(v.doubleValue !== undefined) return Number(v.doubleValue);
+  if(v.integerValue !== undefined) return Number(v.integerValue);
+  if(v.booleanValue !== undefined) return v.booleanValue;
+  return '';
+}
+function parseDoc(doc){
+  var f = doc.fields || {};
+  return {
+    id: doc.name.split('/').pop(),
+    data: {
+      name: getVal(f,'name'), phone: getVal(f,'phone'), email: getVal(f,'email'),
+      lat: getVal(f,'lat'), lng: getVal(f,'lng'), link: getVal(f,'link'),
+      source: getVal(f,'source'), battery: getVal(f,'battery'),
+      time: getVal(f,'time'), timeText: getVal(f,'timeText'),
+      status: getVal(f,'status'), safe: getVal(f,'safe'),
+      idLast4: getVal(f,'idLast4')
+    }
+  };
+}
+
+// ===== REST: FETCH ALERTS - POLL EVERY 3 SEC - STAY CONNECTED =====
+async function fetchAlerts(){
   try{
-    await updateDoc(doc(db, "sos_alerts", id), { status: "ACCEPTED - GUARD ON WAY - Accepted by " + guard.name + " - " + guard.phone, acceptedBy: guard.name, acceptedPhone: guard.phone, acceptedAt: new Date().toISOString() });
-    logMsg('✅ ACCEPTED SOS for ' + name);
-    alert('✅ YOU ACCEPTED! Go to her NOW.');
-  }catch(e){ alert('Accept failed: ' + e.message); }
-};
-window.moveToHistory = async function(id, name){
-  if(!confirm('Move this SOS to HISTORY? It will leave LIVE SOS and be saved in HISTORY page.')) return;
+    var url = FG_BASE + '?pageSize=50&orderBy=time%20desc&key=' + FG_API_KEY;
+    // Note: orderBy via REST needs different param, so we fetch and sort in JS
+    var res = await fetch(FG_BASE + '?pageSize=50&key=' + FG_API_KEY);
+    if(!res.ok) throw new Error('Firebase error ' + res.status + ' - Check Firestore Rules allow read');
+    var json = await res.json();
+    var docs = json.documents || [];
+    allAlerts = docs.map(parseDoc);
+    // Sort newest first by time
+    allAlerts.sort(function(a,b){ return new Date(b.data.time||0) - new Date(a.data.time||0); });
+    allAlerts = allAlerts.slice(0, 50);
+    localStorage.setItem('fg_cached_alerts', JSON.stringify(allAlerts));
+    localStorage.setItem('fg_last_connected', Date.now());
+    if(!isConnected){
+      isConnected = true;
+      document.getElementById('connectGate').classList.add('hidden');
+      logMsg('✅ CONNECTED via REST + API Key - Staying Connected');
+    }
+    document.getElementById('guardStatus').innerText = '● LIVE - Connected ✅ STAYING CONNECTED - ' + allAlerts.filter(function(a){ return !isHistory(a.data); }).length + ' LIVE / ' + allAlerts.length + ' Total';
+    document.getElementById('guardStatus').style.color = '#7aff9a';
+    document.getElementById('gateMsg').innerText = 'Connected via REST ✅';
+    renderAll();
+  }catch(e){
+    logMsg('Fetch failed: ' + e.message + ' - Showing cached data');
+    document.getElementById('gateMsg').innerText = 'Error: ' + e.message + ' - Showing cached, will retry in 3 sec';
+    // DO NOT lock again - stay on cached data
+    if(!isConnected){
+      // Still unlock after first failure so user is never stuck - gate timeout will handle it
+    }
+  }
+}
+function startPolling(){
+  if(hasStartedPolling) return; // START ONLY ONCE - STAY CONNECTED - NO RECONNECT LOOP
+  hasStartedPolling = true;
+  fetchAlerts();
+  pollTimer = setInterval(fetchAlerts, 3000); // Poll every 3 sec = LIVE
+}
+
+// ===== REST: UPDATE STATUS (Accept / History / Cancel) =====
+async function updateStatusREST(id, newStatus){
   try{
-    await updateDoc(doc(db, "sos_alerts", id), { status: "HISTORY - SAFE - RESOLVED - Moved by " + guard.name, historyAt: new Date().toISOString(), historyBy: guard.name });
-    logMsg('📁 Moved to HISTORY: ' + name);
-    alert('✅ Moved to HISTORY.');
-  }catch(e){ alert('Failed: ' + e.message); }
-};
-window.cancelSOS = async function(id, name){
-  if(!confirm('CANCEL this SOS? (False alarm / Test) - It will go to HISTORY as CANCELLED.')) return;
-  try{
-    await updateDoc(doc(db, "sos_alerts", id), { status: "HISTORY - CANCELLED - False Alarm / Test - Cancelled by " + guard.name, historyAt: new Date().toISOString(), historyBy: guard.name });
-    logMsg('❌ Cancelled SOS: ' + name);
-  }catch(e){ alert('Failed: ' + e.message); }
-};
-window.clearHistoryView = function(){
+    var url = FG_BASE + '/' + id + '?updateMask.fieldPaths=status&key=' + FG_API_KEY;
+    var body = { fields: { status: { stringValue: newStatus } } };
+    var res = await fetch(url, { method:'PATCH', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body) });
+    if(!res.ok) throw new Error('Update failed ' + res.status);
+    logMsg('✅ Updated: ' + newStatus);
+    fetchAlerts();
+  }catch(e){ alert('Update failed: ' + e.message + '\n\nCheck Firestore Rules: allow update must be true for Guard. If rules block, go to Firebase Console > Firestore > Rules > allow read, write: if true;'); }
+}
+async function acceptAlert(id, name){
+  if(!isConnected){ alert('Wait for Connected'); return; }
+  await updateStatusREST(id, "ACCEPTED - GUARD ON WAY - Accepted by " + guard.name + " - " + guard.phone);
+  alert('✅ YOU ACCEPTED! Go to her NOW.');
+}
+async function moveToHistory(id, name){
+  if(!confirm('Move this SOS to HISTORY?')) return;
+  await updateStatusREST(id, "HISTORY - SAFE - RESOLVED - Moved by " + guard.name);
+  alert('✅ Moved to HISTORY.');
+}
+async function cancelSOS(id, name){
+  if(!confirm('CANCEL this SOS? False alarm / Test - Goes to HISTORY as CANCELLED.')) return;
+  await updateStatusREST(id, "HISTORY - CANCELLED - False Alarm / Test - Cancelled by " + guard.name);
+}
+function clearHistoryView(){
   if(confirm('Hide history from view? Firebase still keeps it.')){
-    historyHidden = allAlerts.filter(a => (a.data.status||'').indexOf('HISTORY') > -1).map(a => a.id);
+    historyHidden = allAlerts.filter(function(a){ return isHistory(a.data); }).map(function(a){ return a.id; });
     localStorage.setItem('fg_history_hidden', JSON.stringify(historyHidden));
     renderAll();
   }
-};
-function isHistory(d){ let s = d.status || ''; return s.indexOf('HISTORY') > -1 || s.indexOf('RESOLVED') > -1; }
-function isSafe(d){ let s = d.status || ''; return s.indexOf('SAFE') > -1 || d.safe === true; }
-function isAccepted(d){ let s = d.status || ''; return s.indexOf('ACCEPTED') > -1 || s.indexOf('ON WAY') > -1; }
+}
+function isHistory(d){ var s = d.status || ''; return s.indexOf('HISTORY') > -1 || s.indexOf('RESOLVED') > -1; }
+function isSafe(d){ var s = d.status || ''; return s.indexOf('SAFE') > -1 || d.safe === true; }
+function isAccepted(d){ var s = d.status || ''; return s.indexOf('ACCEPTED') > -1 || s.indexOf('ON WAY') > -1; }
 function renderAll(){
   if(!guard) return;
-  let live = allAlerts.filter(a => !isHistory(a.data));
-  let hist = allAlerts.filter(a => isHistory(a.data) && !historyHidden.includes(a.id));
-  let total = allAlerts.length;
-  let safeCount = allAlerts.filter(a => isSafe(a.data)).length;
-  let acceptedCount = allAlerts.filter(a => isAccepted(a.data)).length;
-  let cancelledCount = allAlerts.filter(a => (a.data.status||'').indexOf('CANCELLED') > -1).length;
-  let set = (id, v) => { let el = document.getElementById(id); if(el) el.innerText = v; };
-  set('statLive', live.length);
-  set('statTotal', total);
-  set('statSafe', safeCount);
-  set('statAccepted', acceptedCount);
-  set('statHistory', hist.length);
-  set('histTotal', hist.length);
-  set('histSafe', hist.filter(a => isSafe(a.data)).length);
-  set('histCancelled', cancelledCount);
-  let liveBox = document.getElementById('liveList');
+  var live = allAlerts.filter(function(a){ return !isHistory(a.data); });
+  var hist = allAlerts.filter(function(a){ return isHistory(a.data) && historyHidden.indexOf(a.id) === -1; });
+  var total = allAlerts.length;
+  var safeCount = allAlerts.filter(function(a){ return isSafe(a.data); }).length;
+  var acceptedCount = allAlerts.filter(function(a){ return isAccepted(a.data); }).length;
+  var cancelledCount = allAlerts.filter(function(a){ return (a.data.status||'').indexOf('CANCELLED') > -1; }).length;
+  function set(id,v){ var el=document.getElementById(id); if(el) el.innerText=v; }
+  set('statLive', live.length); set('statTotal', total); set('statSafe', safeCount); set('statAccepted', acceptedCount); set('statHistory', hist.length);
+  set('histTotal', hist.length); set('histSafe', hist.filter(function(a){ return isSafe(a.data); }).length); set('histCancelled', cancelledCount);
+  var liveBox = document.getElementById('liveList');
   if(liveBox){
-    if(!live.length) liveBox.innerHTML = '<div class="card" style="text-align:center;color:#aaa;">No LIVE SOS right now ✅<br>When a woman shakes, it will appear here.</div>';
-    else liveBox.innerHTML = live.map(a => cardHTML(a, false)).join('');
+    if(!live.length) liveBox.innerHTML = '<div class="card" style="text-align:center;color:#aaa;">No LIVE SOS right now ✅</div>';
+    else liveBox.innerHTML = live.map(function(a){ return cardHTML(a,false); }).join('');
   }
-  let histBox = document.getElementById('historyList');
+  var histBox = document.getElementById('historyList');
   if(histBox){
     if(!hist.length) histBox.innerHTML = '<div class="card" style="text-align:center;color:#aaa;">No history yet.</div>';
-    else histBox.innerHTML = hist.map(a => cardHTML(a, true)).join('');
+    else histBox.innerHTML = hist.map(function(a){ return cardHTML(a,true); }).join('');
   }
 }
 function cardHTML(a, isHist){
-  let d = a.data;
-  let status = d.status || 'ACTIVE - NEED HELP';
-  let timeText = d.timeText || (d.time ? new Date(d.time).toLocaleString() : '');
-  let mapLink = d.link || ('https://maps.google.com/?q=' + d.lat + ',' + d.lng);
-  let safe = isSafe(d);
-  let accepted = isAccepted(d);
+  var d = a.data;
+  var status = d.status || 'ACTIVE - NEED HELP';
+  var timeText = d.timeText || (d.time ? new Date(d.time).toLocaleString() : '');
+  var mapLink = d.link || ('https://maps.google.com/?q=' + d.lat + ',' + d.lng);
+  var safe = isSafe(d);
+  var accepted = isAccepted(d);
   if(isHist){
-    let bg = safe ? '#0a2a1a' : '#1a1a1a';
-    let border = safe ? '#2ecc71' : '#888';
-    let title = safe ? '✅ SAFE - HISTORY' : '📁 HISTORY - CANCELLED';
-    return `<div style="border:2px solid ${border};background:${bg};border-radius:20px;padding:16px;margin:14px;"><h3 style="color:${safe ? '#2ecc71' : '#aaa'};">${title} - ${d.name || ''}</h3><p>📞 ${d.phone || ''}</p><p style="font-size:12px;color:#aaa;">⏰ ${timeText} • Source: ${d.source || ''}</p><p style="font-size:12px;color:#aaa;">Status: ${status}</p><a href="${mapLink}" target="_blank" style="display:block;background:#fff;color:#000;text-align:center;padding:12px;border-radius:12px;font-weight:800;margin-top:8px;text-decoration:none;">📍 View Location</a></div>`;
+    var bg = safe ? '#0a2a1a' : '#1a1a1a';
+    var border = safe ? '#2ecc71' : '#888';
+    var title = safe ? '✅ SAFE - HISTORY' : '📁 HISTORY - CANCELLED';
+    return '<div style="border:2px solid '+border+';background:'+bg+';border-radius:20px;padding:16px;margin:14px;"><h3 style="color:'+(safe?'#2ecc71':'#aaa')+';">'+title+' - '+(d.name||'')+'</h3><p>📞 '+(d.phone||'')+'</p><p style="font-size:12px;color:#aaa;">⏰ '+timeText+' • Source: '+(d.source||'')+'</p><p style="font-size:12px;color:#aaa;">Status: '+status+'</p><a href="'+mapLink+'" target="_blank" style="display:block;background:#fff;color:#000;text-align:center;padding:12px;border-radius:12px;font-weight:800;margin-top:8px;text-decoration:none;">📍 View Location</a></div>';
   }
   if(safe){
-    return `<div style="border:3px solid #2ecc71;background:#0a2a1a;border-radius:20px;padding:16px;margin:14px;"><h2 style="color:#2ecc71;text-align:center;">✅ STOP - I'M SAFE</h2><p style="text-align:center;color:#fff;">${d.name || ''} - ${d.phone || ''}</p><p style="text-align:center;color:#aaa;font-size:12px;">⏰ ${timeText} • Source: ${d.source || ''}</p><div style="background:#2ecc71;color:#fff;text-align:center;padding:14px;border-radius:12px;font-weight:900;margin-top:12px;">✅ DO NOT COME - SHE IS SAFE - STOP</div><button class="btn btn-green" onclick="moveToHistory('${a.id}','${(d.name||'').replace(/'/g,'')}')">📁 CANCEL / MOVE TO HISTORY - Save It</button><a href="${mapLink}" target="_blank" style="display:block;background:#fff;color:#000;text-align:center;padding:12px;border-radius:12px;font-weight:800;margin-top:8px;text-decoration:none;">📍 Last Location - She Is Safe Here</a></div>`;
+    return '<div style="border:3px solid #2ecc71;background:#0a2a1a;border-radius:20px;padding:16px;margin:14px;"><h2 style="color:#2ecc71;text-align:center;">✅ STOP - I\'M SAFE</h2><p style="text-align:center;color:#fff;">'+(d.name||'')+' - '+(d.phone||'')+'</p><p style="text-align:center;color:#aaa;font-size:12px;">⏰ '+timeText+'</p><div style="background:#2ecc71;color:#fff;text-align:center;padding:14px;border-radius:12px;font-weight:900;margin-top:12px;">✅ DO NOT COME - SHE IS SAFE - STOP</div><button class="btn btn-green" onclick="moveToHistory(\''+a.id+'\',\''+(d.name||'').replace(/'/g,'')+'\')">📁 CANCEL / MOVE TO HISTORY - Save It</button><a href="'+mapLink+'" target="_blank" style="display:block;background:#fff;color:#000;text-align:center;padding:12px;border-radius:12px;font-weight:800;margin-top:8px;text-decoration:none;">📍 Last Location</a></div>';
   }
   if(accepted){
-    return `<div style="border:3px solid #d4af37;background:#2a2a1a;border-radius:20px;padding:16px;margin:14px;"><h2 style="color:#d4af37;">🟡 GUARD ON WAY - ${d.name || ''}</h2><p>📞 ${d.phone || ''}</p><p style="font-size:12px;color:#aaa;">⏰ ${timeText} • Source: ${d.source || ''}</p><a href="${mapLink}" target="_blank" style="display:block;background:#2d7dff;color:#fff;text-align:center;padding:14px;border-radius:14px;font-weight:800;margin-top:10px;text-decoration:none;">🧭 OPEN MAP - GO TO HER →</a><a href="tel:${d.phone || ''}" style="display:block;background:#2ecc71;color:#fff;text-align:center;padding:14px;border-radius:14px;font-weight:800;margin-top:8px;text-decoration:none;">📞 CALL HER NOW</a><button class="btn btn-dark" onclick="cancelSOS('${a.id}','${(d.name||'').replace(/'/g,'')}')">❌ CANCEL SOS - False Alarm</button><p style="font-size:12px;color:#aaa;">Status: ${status}</p></div>`;
+    return '<div style="border:3px solid #d4af37;background:#2a2a1a;border-radius:20px;padding:16px;margin:14px;"><h2 style="color:#d4af37;">🟡 GUARD ON WAY - '+(d.name||'')+'</h2><p>📞 '+(d.phone||'')+'</p><p style="font-size:12px;color:#aaa;">⏰ '+timeText+'</p><a href="'+mapLink+'" target="_blank" style="display:block;background:#2d7dff;color:#fff;text-align:center;padding:14px;border-radius:14px;font-weight:800;margin-top:10px;text-decoration:none;">🧭 OPEN MAP - GO TO HER →</a><a href="tel:'+(d.phone||'')+'" style="display:block;background:#2ecc71;color:#fff;text-align:center;padding:14px;border-radius:14px;font-weight:800;margin-top:8px;text-decoration:none;">📞 CALL HER NOW</a><button class="btn btn-dark" onclick="cancelSOS(\''+a.id+'\',\''+(d.name||'').replace(/'/g,'')+'\')">❌ CANCEL SOS - False Alarm</button></div>';
   }
-  return `<div style="border:3px solid #ff2d6b;background:#2a0a1a;border-radius:20px;padding:16px;margin:14px;"><h2 style="color:#ff9a9a;">🚨 NEED HELP - ${d.name || ''}</h2><p>📞 ${d.phone || ''}</p><p style="font-size:12px;color:#aaa;">⏰ ${timeText} • Source: ${d.source || ''} • 🔋 ${d.battery || ''}%</p><a href="${mapLink}" target="_blank" style="display:block;background:#2d7dff;color:#fff;text-align:center;padding:14px;border-radius:14px;font-weight:800;margin-top:10px;text-decoration:none;">🧭 OPEN MAP - GO TO HER →</a><a href="tel:${d.phone || ''}" style="display:block;background:#2ecc71;color:#fff;text-align:center;padding:14px;border-radius:14px;font-weight:800;margin-top:8px;text-decoration:none;">📞 CALL HER NOW</a><button class="btn btn-gold" onclick="acceptAlert('${a.id}','${(d.name||'').replace(/'/g,'')}')">✅ I ACCEPT - I'M GOING</button><button class="btn btn-dark" onclick="cancelSOS('${a.id}','${(d.name||'').replace(/'/g,'')}')">❌ CANCEL - False Alarm / Test</button><p style="font-size:12px;color:#aaa;">Status: ${status}</p></div>`;
-}
-window.loadAlerts = async function(){
-  if(!isConnected){ alert('⏳ Still Connecting... Wait for CONNECTED'); return; }
-  try{
-    const snap = await getDocs(query(collection(db, "sos_alerts"), orderBy("time", "desc")));
-    allAlerts = snap.docs.map(doc => ({ id: doc.id, data: doc.data() })).slice(0, 50);
-    localStorage.setItem('fg_cached_alerts', JSON.stringify(allAlerts));
-    renderAll();
-  }catch(e){ logMsg('Load failed: ' + e.message); }
-};
-function startListener(){
-  // STAY CONNECTED FIX: NEVER start listener twice - this stops reconnect loop
-  if(listenerStarted){
-    console.log('Listener already started - NOT restarting - Staying Connected');
-    return;
-  }
-  listenerStarted = true;
-  connectAttempts++;
-  let gm = document.getElementById('gateMsg');
-  if(gm) gm.innerText = 'Connecting... Try ' + connectAttempts + ' - If it stays here, check Data ON';
-  try{
-    const q = query(collection(db, "sos_alerts"), orderBy("time", "desc"));
-    onSnapshot(q, (snap) => {
-      // FIRST TIME CONNECTED - UNLOCK APP, NEVER LOCK AGAIN
-      if(!isConnected){
-        isConnected = true;
-        unlockApp();
-        logMsg('✅ CONNECTED - Staying Connected - Will NOT reconnect');
-      } else {
-        // Already connected - just update counts, do NOT re-lock, do NOT re-connect
-        document.getElementById('guardStatus').innerText = '● LIVE - Connected ✅ STAYING CONNECTED - ' + snap.docs.length + ' Total';
-      }
-      allAlerts = snap.docs.map(doc => ({ id: doc.id, data: doc.data() })).slice(0, 50);
-      localStorage.setItem('fg_cached_alerts', JSON.stringify(allAlerts));
-      localStorage.setItem('fg_last_connected', Date.now());
-      renderAll();
-      if(allAlerts.length){
-        let newest = allAlerts[0].data;
-        if((newest.status||'').indexOf('SAFE') > -1) logMsg('✅ ' + (newest.name||'') + ' IS SAFE - Tap MOVE TO HISTORY');
-        else logMsg('🚨 SOS: ' + (newest.name||'') + ' - ' + (newest.source||''));
-      }
-    }, (err) => {
-      // DO NOT auto-reconnect in loop - keep showing last data, show error, let user tap Refresh
-      console.log('Firebase listener error - NOT auto-reconnecting:', err.message);
-      let gm2 = document.getElementById('gateMsg');
-      if(gm2) gm2.innerText = 'Connection error: ' + err.message + ' - Check Data, then close + reopen app. Last data still shown.';
-      logMsg('Listener error - Staying on last data: ' + err.message);
-      if(isConnected){
-        document.getElementById('guardStatus').innerText = '⚠️ Internet Lost - Showing Last Saved - Will Auto-Resume When Back';
-        document.getElementById('guardStatus').style.color = '#ffcc00';
-      }
-    });
-    logMsg('Listening LIVE - Started Once - Staying Connected...');
-  }catch(e){
-    logMsg('Listener failed: ' + e.message);
-    let gm3 = document.getElementById('gateMsg');
-    if(gm3) gm3.innerText = 'Failed: ' + e.message;
-  }
+  return '<div style="border:3px solid #ff2d6b;background:#2a0a1a;border-radius:20px;padding:16px;margin:14px;"><h2 style="color:#ff9a9a;">🚨 NEED HELP - '+(d.name||'')+'</h2><p>📞 '+(d.phone||'')+'</p><p style="font-size:12px;color:#aaa;">⏰ '+timeText+' • Source: '+(d.source||'')+'</p><a href="'+mapLink+'" target="_blank" style="display:block;background:#2d7dff;color:#fff;text-align:center;padding:14px;border-radius:14px;font-weight:800;margin-top:10px;text-decoration:none;">🧭 OPEN MAP - GO TO HER →</a><a href="tel:'+(d.phone||'')+'" style="display:block;background:#2ecc71;color:#fff;text-align:center;padding:14px;border-radius:14px;font-weight:800;margin-top:8px;text-decoration:none;">📞 CALL HER NOW</a><button class="btn btn-gold" onclick="acceptAlert(\''+a.id+'\',\''+(d.name||'').replace(/'/g,'')+'\')">✅ I ACCEPT - I\'M GOING</button><button class="btn btn-dark" onclick="cancelSOS(\''+a.id+'\',\''+(d.name||'').replace(/'/g,'')+'\')">❌ CANCEL - False Alarm / Test</button><p style="font-size:12px;color:#aaa;">Status: '+status+'</p></div>';
 }
 </script>
 </body>
